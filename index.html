@@ -20,7 +20,7 @@
             --text-color-muted: #4a5568;
             --card-bg: rgba(255, 255, 255, 0.5);
             --card-border: rgba(0, 0, 0, 0.08);
-            --footer-bg: #e3e8ee;
+            --footer-bg: transparent; /* Changed for new footer */
             --footer-text: #4a5568;
             --footer-heading-color: #1a202c;
             --primary-color: #3b82f6;
@@ -28,6 +28,7 @@
             --safe-color: #10b981;
             --danger-color: #ef4444;
             --shadow-color: rgba(0, 0, 0, 0.1);
+            --magnet-line-color: #d1d5db;
         }
 
         body.dark-mode {
@@ -37,7 +38,7 @@
             --text-color-muted: #7d8590;
             --card-bg: rgba(22, 27, 34, 0.5);
             --card-border: rgba(255, 255, 255, 0.1);
-            --footer-bg: #010409;
+            --footer-bg: transparent; /* Changed for new footer */
             --footer-text: #7d8590;
             --footer-heading-color: #e6edf3;
             --primary-color: #58a6ff;
@@ -45,6 +46,7 @@
             --safe-color: #34d399;
             --danger-color: #f87171;
             --shadow-color: rgba(0, 0, 0, 0.3);
+            --magnet-line-color: #374151;
         }
 
         html { 
@@ -67,7 +69,7 @@
                 radial-gradient(circle at 10% 20%, hsl(210, 80%, 70%, 0.3), transparent 30%),
                 radial-gradient(circle at 80% 30%, hsl(280, 80%, 70%, 0.3), transparent 30%),
                 radial-gradient(circle at 90% 80%, hsl(190, 80%, 70%, 0.3), transparent 30%);
-            filter: blur(80px); z-index: -1;
+            filter: blur(80px); z-index: -2; /* Ensure it's behind magnet lines */
             animation: background-pan 30s linear infinite;
         }
         
@@ -155,8 +157,18 @@
             position: relative; overflow: hidden;
             border: 1px solid var(--card-border);
         }
-        .status-container::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: conic-gradient(from 0deg at 50% 50%, var(--primary-glow) 0deg, transparent 60deg, transparent 300deg, var(--primary-glow) 360deg); animation: spin-border 5s linear infinite; z-index: -1; opacity: 0.7; }
-        @keyframes spin-border { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        .status-container::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: conic-gradient(from 0deg at 50% 50%, var(--primary-glow) 0deg, transparent 60deg, transparent 300deg, var(--primary-glow) 360deg);
+            animation: spin-border 4s ease-in-out infinite; z-index: -1;
+        }
+        @keyframes spin-border {
+            0% { transform: rotate(0deg); opacity: 0.5; }
+            50% { transform: rotate(180deg); opacity: 1; }
+            100% { transform: rotate(360deg); opacity: 0.5; }
+        }
+
         @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
         .status-message { font-size: 2.5rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 1.5rem; }
         .status-icon-wrapper { width: 120px; height: 120px; margin: 0 auto 1.5rem; display: grid; place-items: center; }
@@ -175,25 +187,87 @@
         .refresh-button:active { transform: translateY(-1px) scale(0.98); }
         .last-updated { margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-color-muted); }
         
-        /* Footer */
-        .footer { background-color: var(--footer-bg); color: var(--footer-text); padding: 5rem 0 3rem; }
-        .footer-content { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 3rem; }
-        .footer p { line-height: 1.7; }
-        .team-members p { margin-bottom: 0.5rem; }
-        .footer-bottom { text-align: center; margin-top: 3rem; font-size: 0.9rem; border-top: 1px solid var(--card-border); padding-top: 2rem; }
-        .footer a { color: var(--footer-text); text-decoration: none; transition: color 0.3s; }
-        .footer a:hover { color: var(--primary-color); }
-        .social-link { display: inline-flex; align-items: center; gap: 0.5rem; }
-        .social-link svg { width: 20px; height: 20px; }
-        
-        /* Collapsible Footer Section */
-        .collapsible-trigger { background: none; border: none; padding: 0; font: inherit; color: var(--footer-heading-color); cursor: pointer; width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; font-size: 1.25rem; font-weight: 600; }
-        .collapsible-icon { transition: transform 0.3s ease; }
-        .collapsible-trigger.active .collapsible-icon { transform: rotate(180deg); }
-        .collapsible-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; }
+        /* --- Magnet Lines --- */
+        .magnet-lines-wrapper {
+            position: fixed;
+            top: 50%;
+            left: 3vw;
+            transform: translateY(-50%);
+            z-index: -1;
+            display: none; /* Hidden by default, shown on larger screens */
+        }
+
+        .magnetLines-container {
+            display: grid;
+            justify-items: center;
+            align-items: center;
+        }
+
+        .magnetLines-container span {
+            display: block;
+            transform-origin: center;
+            will-change: transform;
+            transition: transform 0.2s ease-out;
+            transform: rotate(var(--rotate));
+        }
+
+        @media (min-width: 1024px) {
+            .magnet-lines-wrapper {
+                display: block;
+            }
+        }
+
+
+        /* --- New Footer --- */
+        .site-footer {
+            padding: 4rem 0;
+            background-color: var(--footer-bg);
+            color: var(--footer-text);
+        }
+        .site-footer-container {
+            max-width: 64rem;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            text-align: center;
+        }
+        .footer-nav-links, .footer-social-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        .footer-nav-links a {
+            font-size: 0.875rem;
+            color: var(--text-color-muted);
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+        .footer-nav-links a:hover {
+            color: var(--primary-color);
+        }
+        .footer-social-links a {
+            color: var(--text-color-muted);
+            transition: color 0.15s ease;
+        }
+        .footer-social-links a:hover {
+            color: var(--primary-color);
+        }
+        .footer-social-links svg {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+        .footer-copyright {
+            font-size: 0.875rem;
+            color: var(--text-color-muted);
+        }
+
     </style>
 </head>
 <body>
+    <!-- Magnet Lines Container -->
+    <div id="magnet-lines-wrapper" class="magnet-lines-wrapper"></div>
+    
     <header class="page-header">
         <div class="header-container container">
             <a href="#status" class="header-logo" aria-label="Power Guardian Home">
@@ -218,14 +292,7 @@
                             <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span>
                             <span class="nav-text">Status</span>
                         </a>
-                        <a href="#about" class="nav-link">
-                            <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
-                            <span class="nav-text">About</span>
-                        </a>
-                        <a href="#team" class="nav-link">
-                            <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-                            <span class="nav-text">Team</span>
-                        </a>
+                        <!-- Removed old footer nav items -->
                         <div id="nav-lamp"></div>
                     </div>
                 </div>
@@ -246,52 +313,34 @@
         </section>
     </main>
     
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div id="about" class="observed-section">
-                    <button class="collapsible-trigger">
-                        <h3>About Power Guardian</h3>
-                        <span class="collapsible-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                        </span>
-                    </button>
-                    <div class="collapsible-content">
-                        <p>An IoT-based system to detect and prevent unauthorized power usage, ensuring a stable, fair, and safe electricity distribution network.</p>
-                    </div>
-                </div>
-                <div id="team" class="observed-section">
-                     <button class="collapsible-trigger">
-                        <h3>Our Team</h3>
-                        <span class="collapsible-icon">
-                           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                        </span>
-                    </button>
-                    <div class="collapsible-content">
-                        <div class="team-members">
-                            <p>Bopparaju Yaswanth (22bce20211)</p>
-                            <p>Yash Naidu (22bce8038)</p>
-                            <p>Mohammed Abdul Hakeem (22bce9460)</p>
-                            <p>Marapatla Paul Jonas Jaideep (22bce9225)</p>
-                            <p><b>Guide:</b> Prof. Sabeel M Basheer</p>
-                        </div>
-                    </div>
-                </div>
-                <div>
-                    <h3>Contact Us</h3>
-                     <p><a href="mailto:yashnnaidu@gmail.com">yashnnaidu@gmail.com</a></p>
-                     <p style="margin-top: 1rem;"><a href="https://vitap.ac.in/" target="_blank" rel="noopener noreferrer">Vellore Institute of Technology, Amaravati</a></p>
-                     <p style="margin-top: 1rem;">
-                        <a href="https://github.com/yashnaiduu" target="_blank" rel="noopener noreferrer" class="social-link">
-                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-                             GitHub Profile
-                        </a>
-                     </p>
-                </div>
+    <footer class="site-footer">
+        <div class="site-footer-container">
+            <div class="footer-nav-links">
+                <a href="#">Features</a>
+                <a href="#">Solution</a>
+                <a href="#">Customers</a>
+                <a href="#">Pricing</a>
+                <a href="#">Help</a>
+                <a href="https://github.com/yashnaiduu" target="_blank" rel="noopener noreferrer">About</a>
             </div>
-            <div class="footer-bottom">
-                 <p>&copy; 2025 Power Guardian Project. All Rights Reserved.</p>
+            <div class="footer-social-links">
+                <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Share">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                </a>
+                <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Message">
+                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                </a>
+                <a href="https://github.com/yashnaiduu" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                </a>
+                <a href="https://vitap.ac.in/" target="_blank" rel="noopener noreferrer" aria-label="Website">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                </a>
+                <a href="mailto:yashnnaidu@gmail.com" aria-label="Send Email">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </a>
             </div>
+            <span class="footer-copyright">© 2025 Power Guardian Project. All Rights Reserved.</span>
         </div>
     </footer>
 
@@ -349,11 +398,16 @@
 
             // --- Theme Toggle ---
             const themeToggle = document.getElementById('theme-toggle');
+            const body = document.body;
             themeToggle.addEventListener('click', () => {
-                document.body.classList.toggle('dark-mode');
-                themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+                body.classList.toggle('dark-mode');
+                themeToggle.textContent = body.classList.contains('dark-mode') ? '☀️' : '🌙';
+                // Update magnet lines color on theme change
+                if (window.setupMagnetLines) {
+                    window.setupMagnetLines();
+                }
             });
-            themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+            themeToggle.textContent = body.classList.contains('dark-mode') ? '☀️' : '🌙';
 
             // --- Floating Navigation Bar Logic ---
             const navLinks = document.querySelectorAll('.nav-link');
@@ -376,22 +430,17 @@
             });
 
             const observer = new IntersectionObserver((entries) => {
-                let intersectingEntry = null;
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
-                        intersectingEntry = entry;
+                        const link = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+                        if(link){
+                            navLinks.forEach(l => l.classList.remove('active'));
+                            link.classList.add('active');
+                            updateLamp(link);
+                        }
                     }
                 });
-                
-                if (intersectingEntry) {
-                     const link = document.querySelector(`.nav-link[href="#${intersectingEntry.target.id}"]`);
-                    if(link){
-                        navLinks.forEach(l => l.classList.remove('active'));
-                        link.classList.add('active');
-                        updateLamp(link);
-                    }
-                }
-            }, { rootMargin: '-40% 0px -60% 0px' });
+            }, { rootMargin: '-50% 0px -50% 0px' });
             
             observedSections.forEach(section => observer.observe(section));
             
@@ -408,19 +457,71 @@
                 }
             }, 100);
 
-            // --- Collapsible Footer Logic ---
-            const triggers = document.querySelectorAll('.collapsible-trigger');
-            triggers.forEach(trigger => {
-                trigger.addEventListener('click', function() {
-                    this.classList.toggle('active');
-                    const content = this.nextElementSibling;
-                    if (content.style.maxHeight) {
-                        content.style.maxHeight = null;
-                    } else {
-                        content.style.maxHeight = content.scrollHeight + 'px';
-                    }
-                });
-            });
+            // --- Magnet Lines Logic ---
+            function setupMagnetLines() {
+                const config = {
+                    rows: 9,
+                    columns: 5,
+                    containerSize: '30vmin',
+                    lineWidth: '1vmin',
+                    lineHeight: '6vmin',
+                    baseAngle: -10,
+                };
+                
+                const wrapper = document.getElementById('magnet-lines-wrapper');
+                if (!wrapper) return;
+                
+                // Clear previous lines if any
+                wrapper.innerHTML = ''; 
+
+                const container = document.createElement('div');
+                container.className = 'magnetLines-container';
+                container.style.display = 'grid';
+                container.style.gridTemplateColumns = `repeat(${config.columns}, 1fr)`;
+                container.style.gridTemplateRows = `repeat(${config.rows}, 1fr)`;
+                container.style.width = config.containerSize;
+                container.style.height = config.containerSize;
+
+                const total = config.rows * config.columns;
+                const spans = [];
+                const rootStyles = getComputedStyle(document.documentElement);
+                const lineColor = rootStyles.getPropertyValue('--magnet-line-color').trim();
+
+                for (let i = 0; i < total; i++) {
+                    const span = document.createElement('span');
+                    span.style.setProperty('--rotate', `${config.baseAngle}deg`);
+                    span.style.backgroundColor = lineColor;
+                    span.style.width = config.lineWidth;
+                    span.style.height = config.lineHeight;
+                    container.appendChild(span);
+                    spans.push(span);
+                }
+                wrapper.appendChild(container);
+
+                const onPointerMove = (pointer) => {
+                    spans.forEach(item => {
+                        const rect = item.getBoundingClientRect();
+                        const centerX = rect.x + rect.width / 2;
+                        const centerY = rect.y + rect.height / 2;
+                        const b = pointer.x - centerX;
+                        const a = pointer.y - centerY;
+                        const c = Math.sqrt(a * a + b * b) || 1;
+                        const r = ((Math.acos(b / c) * 180) / Math.PI) * (pointer.y > centerY ? 1 : -1);
+                        item.style.setProperty('--rotate', `${r}deg`);
+                    });
+                };
+                
+                // Remove existing listener to avoid duplicates on theme change
+                if (window.magnetLinesListener) {
+                   window.removeEventListener('pointermove', window.magnetLinesListener);
+                }
+                window.magnetLinesListener = onPointerMove; // Store reference to the listener
+                window.addEventListener('pointermove', onPointerMove);
+            }
+            
+            window.setupMagnetLines = setupMagnetLines;
+            setupMagnetLines();
+
         });
     </script>
 </body>
