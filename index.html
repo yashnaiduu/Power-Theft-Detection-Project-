@@ -117,18 +117,17 @@
         .nav-icon { display: inline-block; }
         .nav-icon svg { display: block; width: 18px; height: 18px; }
         
-        /* --- ANIMATION IMPROVEMENT: Springy Navbar Pill --- */
         #nav-lamp { 
             position: absolute; 
             top: 0; 
             left: 0; 
             height: 100%; 
-            background-color: rgba(120, 130, 150, 0.1); 
+            background-color: var(--primary-glow-faint); 
+            border: 1px solid var(--card-border);
             border-radius: 9999px; 
             z-index: 1; 
             transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        body.dark-mode #nav-lamp { background-color: rgba(88, 166, 255, 0.1); }
 
         #nav-lamp::before { content: ''; position: absolute; top: -0.25rem; left: 50%; transform: translateX(-50%); width: 2rem; height: 0.25rem; background-color: var(--primary-color); border-radius: 9999px; filter: blur(4px); opacity: 0; transition: opacity 0.3s ease; }
         .nav-link.active ~ #nav-lamp::before { opacity: 1; }
@@ -172,7 +171,6 @@
             border: 1px solid var(--card-border);
         }
         
-        /* --- ANIMATION IMPROVEMENT: Smoother Circular Glow --- */
         .status-container::before {
             content: '';
             position: absolute;
@@ -245,50 +243,56 @@
             }
         }
 
-        /* --- New Footer --- */
+        /* --- Redesigned Footer --- */
         .site-footer {
-            padding: 4rem 0;
             background-color: var(--footer-bg);
             color: var(--footer-text);
+            padding: 5rem 0 3rem;
         }
-        .site-footer-container {
-            max-width: 64rem;
-            margin: 0 auto;
-            padding: 0 1.5rem;
-            text-align: center;
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 3rem;
+            color: var(--footer-text);
         }
-        .footer-nav-links, .footer-social-links {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 1.5rem;
-            margin: 2rem 0;
+        .footer-column h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--footer-heading-color);
+            margin-bottom: 1.5rem;
         }
-        .footer-nav-links a {
-            font-size: 0.875rem;
-            color: var(--text-color-muted);
+        .footer-column p, .footer-column a {
+            line-height: 1.7;
+            font-size: 0.95rem;
+            color: var(--footer-text);
             text-decoration: none;
-            transition: color 0.15s ease;
+            transition: color 0.3s ease;
         }
-        .footer-nav-links a:hover {
+        .footer-column a:hover {
             color: var(--primary-color);
         }
-        .footer-social-links a {
+        .team-members p {
+            margin-bottom: 0.5rem;
+        }
+        .social-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .social-link svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+        .footer-bottom {
+            text-align: center;
+            margin-top: 4rem;
+            padding-top: 2rem;
+            font-size: 0.9rem;
+            border-top: 1px solid var(--card-border);
             color: var(--text-color-muted);
-            transition: color 0.15s ease;
         }
-        .footer-social-links a:hover {
-            color: var(--primary-color);
-        }
-        .footer-social-links svg {
-            width: 1.5rem;
-            height: 1.5rem;
-        }
-        .footer-copyright {
-            font-size: 0.875rem;
-            color: var(--text-color-muted);
-        }
-
     </style>
 </head>
 <body>
@@ -318,11 +322,11 @@
                             <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span>
                             <span class="nav-text">Status</span>
                         </a>
-                         <a href="#about" class="nav-link">
+                         <a href="#about-section" class="nav-link">
                             <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
                             <span class="nav-text">About</span>
                         </a>
-                        <a href="#team" class="nav-link">
+                        <a href="#team-section" class="nav-link">
                             <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
                             <span class="nav-text">Team</span>
                         </a>
@@ -344,41 +348,40 @@
                 <button id="refresh-button" class="refresh-button">Refresh Status</button>
             </div>
         </section>
-        
-        <!-- Placeholder sections for nav scrolling -->
-        <div id="about" class="observed-section" style="height: 50vh;"></div>
-        <div id="team" class="observed-section" style="height: 50vh;"></div>
-
     </main>
     
-    <footer class="site-footer">
-        <div class="site-footer-container">
-            <div class="footer-nav-links">
-                <a href="#">Features</a>
-                <a href="#">Solution</a>
-                <a href="#">Customers</a>
-                <a href="#">Pricing</a>
-                <a href="#">Help</a>
-                <a href="https://github.com/yashnaiduu" target="_blank" rel="noopener noreferrer">About</a>
+    <footer id="footer" class="site-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div id="about-section" class="footer-column observed-section">
+                    <h3>About Power Guardian</h3>
+                    <p>An IoT-based system to detect and prevent unauthorized power usage, ensuring a stable, fair, and safe electricity distribution network.</p>
+                </div>
+                <div id="team-section" class="footer-column observed-section">
+                    <h3>Our Team</h3>
+                    <div class="team-members">
+                        <p>Bopparaju Yaswanth (22bce20211)</p>
+                        <p>Yash Naidu (22bce8038)</p>
+                        <p>Mohammed Abdul Hakeem (22bce9460)</p>
+                        <p>Marapatla Paul Jonas Jaideep (22bce9225)</p>
+                        <p><b>Guide:</b> Prof. Sabeel M Basheer</p>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h3>Contact Us</h3>
+                     <p><a href="mailto:yashnnaidu@gmail.com">yashnnaidu@gmail.com</a></p>
+                     <p style="margin-top: 1rem;"><a href="https://vitap.ac.in/" target="_blank" rel="noopener noreferrer">Vellore Institute of Technology, Amaravati</a></p>
+                     <p>
+                        <a href="https://github.com/yashnaiduu" target="_blank" rel="noopener noreferrer" class="social-link">
+                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                             GitHub Profile
+                        </a>
+                     </p>
+                </div>
             </div>
-            <div class="footer-social-links">
-                <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Share">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
-                </a>
-                <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Message">
-                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                </a>
-                <a href="https://github.com/yashnaiduu" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path><line x1="8" y1="12" x2="16" y2="12"></line></svg>
-                </a>
-                <a href="https://vitap.ac.in/" target="_blank" rel="noopener noreferrer" aria-label="Website">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-                </a>
-                <a href="mailto:yashnnaidu@gmail.com" aria-label="Send Email">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                </a>
+            <div class="footer-bottom">
+                 <p>&copy; 2025 Power Guardian Project. All Rights Reserved.</p>
             </div>
-            <span class="footer-copyright">© 2025 Power Guardian Project. All Rights Reserved.</span>
         </div>
     </footer>
 
@@ -460,24 +463,31 @@
             
             navLinks.forEach(link => {
                 link.addEventListener('click', function(e) {
-                    // This click handler is mostly for manual interaction.
-                    // The IntersectionObserver will handle active state on scroll.
-                    setTimeout(() => updateLamp(this), 0);
+                    setTimeout(() => {
+                        const activeLink = document.querySelector(`.nav-link[href="${this.getAttribute('href')}"]`);
+                        updateLamp(activeLink);
+                    }, 0);
                 });
             });
 
             const observer = new IntersectionObserver((entries) => {
+                let intersectingEntry = null;
+                // Find the entry that is most visible in the viewport
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
-                        const link = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
-                        if(link){
-                            navLinks.forEach(l => l.classList.remove('active'));
-                            link.classList.add('active');
-                            updateLamp(link);
-                        }
+                        intersectingEntry = entry;
                     }
                 });
-            }, { rootMargin: '-50% 0px -50% 0px' });
+
+                if (intersectingEntry) {
+                    const link = document.querySelector(`.nav-link[href="#${intersectingEntry.target.id}"]`);
+                    if(link){
+                        navLinks.forEach(l => l.classList.remove('active'));
+                        link.classList.add('active');
+                        updateLamp(link);
+                    }
+                }
+            }, { rootMargin: '-40% 0px -60% 0px' });
             
             observedSections.forEach(section => observer.observe(section));
             
@@ -555,7 +565,9 @@
             }
             
             window.setupMagnetLines = setupMagnetLines;
-            setupMagnetLines();
+            if (window.innerWidth >= 1024) {
+                setupMagnetLines();
+            }
 
         });
     </script>
