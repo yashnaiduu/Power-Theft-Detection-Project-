@@ -20,11 +20,12 @@
             --text-color-muted: #4a5568;
             --card-bg: rgba(255, 255, 255, 0.5);
             --card-border: rgba(0, 0, 0, 0.08);
-            --footer-bg: transparent; /* Changed for new footer */
+            --footer-bg: transparent;
             --footer-text: #4a5568;
             --footer-heading-color: #1a202c;
             --primary-color: #3b82f6;
             --primary-glow: rgba(59, 130, 246, 0.5);
+            --primary-glow-faint: rgba(59, 130, 246, 0.1);
             --safe-color: #10b981;
             --danger-color: #ef4444;
             --shadow-color: rgba(0, 0, 0, 0.1);
@@ -38,11 +39,12 @@
             --text-color-muted: #7d8590;
             --card-bg: rgba(22, 27, 34, 0.5);
             --card-border: rgba(255, 255, 255, 0.1);
-            --footer-bg: transparent; /* Changed for new footer */
+            --footer-bg: transparent;
             --footer-text: #7d8590;
             --footer-heading-color: #e6edf3;
             --primary-color: #58a6ff;
             --primary-glow: rgba(88, 166, 255, 0.5);
+            --primary-glow-faint: rgba(88, 166, 255, 0.1);
             --safe-color: #34d399;
             --danger-color: #f87171;
             --shadow-color: rgba(0, 0, 0, 0.3);
@@ -69,7 +71,7 @@
                 radial-gradient(circle at 10% 20%, hsl(210, 80%, 70%, 0.3), transparent 30%),
                 radial-gradient(circle at 80% 30%, hsl(280, 80%, 70%, 0.3), transparent 30%),
                 radial-gradient(circle at 90% 80%, hsl(190, 80%, 70%, 0.3), transparent 30%);
-            filter: blur(80px); z-index: -2; /* Ensure it's behind magnet lines */
+            filter: blur(80px); z-index: -2;
             animation: background-pan 30s linear infinite;
         }
         
@@ -114,8 +116,20 @@
         .nav-text { display: none; }
         .nav-icon { display: inline-block; }
         .nav-icon svg { display: block; width: 18px; height: 18px; }
-        #nav-lamp { position: absolute; top: 0; left: 0; height: 100%; background-color: rgba(120, 130, 150, 0.1); border-radius: 9999px; z-index: 1; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), width 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+        
+        /* --- ANIMATION IMPROVEMENT: Springy Navbar Pill --- */
+        #nav-lamp { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            height: 100%; 
+            background-color: rgba(120, 130, 150, 0.1); 
+            border-radius: 9999px; 
+            z-index: 1; 
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
         body.dark-mode #nav-lamp { background-color: rgba(88, 166, 255, 0.1); }
+
         #nav-lamp::before { content: ''; position: absolute; top: -0.25rem; left: 50%; transform: translateX(-50%); width: 2rem; height: 0.25rem; background-color: var(--primary-color); border-radius: 9999px; filter: blur(4px); opacity: 0; transition: opacity 0.3s ease; }
         .nav-link.active ~ #nav-lamp::before { opacity: 1; }
         
@@ -158,15 +172,29 @@
             border: 1px solid var(--card-border);
         }
         
+        /* --- ANIMATION IMPROVEMENT: Smoother Circular Glow --- */
         .status-container::before {
-            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: conic-gradient(from 0deg at 50% 50%, var(--primary-glow) 0deg, transparent 60deg, transparent 300deg, var(--primary-glow) 360deg);
-            animation: spin-border 4s ease-in-out infinite; z-index: -1;
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 150%;
+            height: 150%;
+            background: conic-gradient(
+                from 180deg at 50% 50%,
+                transparent 0%,
+                var(--primary-glow-faint) 40%,
+                var(--primary-glow) 50%,
+                var(--primary-glow-faint) 60%,
+                transparent 100%
+            );
+            animation: spin-border 4s linear infinite;
+            transform: translate(-50%, -50%);
+            z-index: -1;
         }
         @keyframes spin-border {
-            0% { transform: rotate(0deg); opacity: 0.5; }
-            50% { transform: rotate(180deg); opacity: 1; }
-            100% { transform: rotate(360deg); opacity: 0.5; }
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
         }
 
         @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
@@ -194,7 +222,7 @@
             left: 3vw;
             transform: translateY(-50%);
             z-index: -1;
-            display: none; /* Hidden by default, shown on larger screens */
+            display: none;
         }
 
         .magnetLines-container {
@@ -216,7 +244,6 @@
                 display: block;
             }
         }
-
 
         /* --- New Footer --- */
         .site-footer {
@@ -265,7 +292,6 @@
     </style>
 </head>
 <body>
-    <!-- Magnet Lines Container -->
     <div id="magnet-lines-wrapper" class="magnet-lines-wrapper"></div>
     
     <header class="page-header">
@@ -292,7 +318,14 @@
                             <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span>
                             <span class="nav-text">Status</span>
                         </a>
-                        <!-- Removed old footer nav items -->
+                         <a href="#about" class="nav-link">
+                            <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+                            <span class="nav-text">About</span>
+                        </a>
+                        <a href="#team" class="nav-link">
+                            <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                            <span class="nav-text">Team</span>
+                        </a>
                         <div id="nav-lamp"></div>
                     </div>
                 </div>
@@ -311,6 +344,11 @@
                 <button id="refresh-button" class="refresh-button">Refresh Status</button>
             </div>
         </section>
+        
+        <!-- Placeholder sections for nav scrolling -->
+        <div id="about" class="observed-section" style="height: 50vh;"></div>
+        <div id="team" class="observed-section" style="height: 50vh;"></div>
+
     </main>
     
     <footer class="site-footer">
@@ -402,7 +440,6 @@
             themeToggle.addEventListener('click', () => {
                 body.classList.toggle('dark-mode');
                 themeToggle.textContent = body.classList.contains('dark-mode') ? '☀️' : '🌙';
-                // Update magnet lines color on theme change
                 if (window.setupMagnetLines) {
                     window.setupMagnetLines();
                 }
@@ -423,9 +460,9 @@
             
             navLinks.forEach(link => {
                 link.addEventListener('click', function(e) {
-                    navLinks.forEach(l => l.classList.remove('active'));
-                    this.classList.add('active');
-                    updateLamp(this);
+                    // This click handler is mostly for manual interaction.
+                    // The IntersectionObserver will handle active state on scroll.
+                    setTimeout(() => updateLamp(this), 0);
                 });
             });
 
@@ -471,7 +508,6 @@
                 const wrapper = document.getElementById('magnet-lines-wrapper');
                 if (!wrapper) return;
                 
-                // Clear previous lines if any
                 wrapper.innerHTML = ''; 
 
                 const container = document.createElement('div');
@@ -511,11 +547,10 @@
                     });
                 };
                 
-                // Remove existing listener to avoid duplicates on theme change
                 if (window.magnetLinesListener) {
                    window.removeEventListener('pointermove', window.magnetLinesListener);
                 }
-                window.magnetLinesListener = onPointerMove; // Store reference to the listener
+                window.magnetLinesListener = onPointerMove;
                 window.addEventListener('pointermove', onPointerMove);
             }
             
